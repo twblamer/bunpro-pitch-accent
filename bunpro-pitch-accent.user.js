@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bunpro Pitch Accent on Reveal
 // @namespace    https://github.com/twblamer/bunpro-pitch-accent
-// @version      1.0.3
+// @version      1.0.4
 // @description  Shows a vocab word's pitch accent on the Bunpro review screen as soon as the answer is revealed, without opening More Info.
 // @author       twblamer
 // @license      MIT
@@ -146,8 +146,8 @@
   white-space: nowrap;
   color: var(--bpa-muted);
 }
-.bpa-word { display: inline-flex; font-size: 24px; white-space: nowrap; }
-.bpa-k { position: relative; padding: 8px 1px; }
+.bpa-word { --bpa-mid: 7px; display: inline-flex; font-size: 24px; white-space: nowrap; }
+.bpa-k { position: relative; padding: 12px 1px 8px; }
 .bpa-k::before {
   content: "";
   position: absolute;
@@ -157,6 +157,7 @@
   background: var(--bpa-accent);
 }
 .bpa-h::before { top: 0; }
+.bpa-m::before { top: var(--bpa-mid); }
 .bpa-l::before { bottom: 0; }
 .bpa-step::after {
   content: "";
@@ -167,6 +168,8 @@
   width: 2px;
   background: var(--bpa-accent);
 }
+.bpa-step-hm::after { bottom: auto; height: calc(var(--bpa-mid) + 2px); }
+.bpa-step-ml::after { top: var(--bpa-mid); }
 .bpa-gear {
   display: inline-flex;
   align-items: center;
@@ -213,10 +216,10 @@
   padding: 0 6px 0 12px;
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
 }
-.bpa--overlay .bpa-word { font-size: 20px; }
+.bpa--overlay .bpa-word { --bpa-mid: 6px; font-size: 20px; }
 .bpa--overlay .bpa-gear { width: 24px; height: 24px; }
 .bpa--overlay .bpa-menu { top: auto; bottom: calc(100% + 6px); }
-.bpa--overlay .bpa-k { padding: 6px 1px; }
+.bpa--overlay .bpa-k { padding: 10px 1px 6px; }
 .bpa--overlay .bpa-body::after {
   content: "";
   position: absolute;
@@ -245,18 +248,27 @@
 
   // One span per kana, with a line above the high ones, a line below the
   // low ones and a step where the pitch changes. Bunpro's pattern has one
-  // letter per kana, small kana included ("びょうき" is "LLHH").
+  // letter per kana, small kana included ("びょうき" is "LLHH"). A few
+  // phrases have a middle level ("おふろにはいる" is "LHLLMLL"), drawn as
+  // a line just under the high one, clear of the kana.
+  const LEVELS = { H: 'bpa-h', M: 'bpa-m', L: 'bpa-l' };
+  const STEPS = { HM: 'bpa-step-hm', LM: 'bpa-step-ml' };
+
   function pitchWord(kana, pattern) {
     const word = el('span', 'bpa-word');
     word.lang = 'ja';
     const chars = Array.from(kana);
-    if (chars.length !== pattern.length || /[^LH]/.test(pattern)) {
+    if (chars.length !== pattern.length || /[^LMH]/.test(pattern)) {
       word.textContent = kana + ' ' + pattern;
       return word;
     }
     chars.forEach((char, index) => {
-      const span = el('span', 'bpa-k ' + (pattern[index] === 'H' ? 'bpa-h' : 'bpa-l'), char);
-      if (index > 0 && pattern[index] !== pattern[index - 1]) span.classList.add('bpa-step');
+      const span = el('span', 'bpa-k ' + LEVELS[pattern[index]], char);
+      if (index > 0 && pattern[index] !== pattern[index - 1]) {
+        span.classList.add('bpa-step');
+        const pair = [pattern[index - 1], pattern[index]].sort().join('');
+        if (STEPS[pair]) span.classList.add(STEPS[pair]);
+      }
       word.append(span);
     });
     word.setAttribute('aria-label', kana + ', pitch ' + pattern.split('').join(' '));

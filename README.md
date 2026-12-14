@@ -7,8 +7,11 @@ No more pressing `F` or "Show Info" and scrolling down to find it.
 ![The pitch accent card under a revealed answer](screenshots/card.jpg)
 
 A line above a kana is high pitch, a line below is low, and the step
-between them is where the pitch changes. It is the same notation Bunpro
-uses in its own Details panel.
+between them is where the pitch changes, as in Bunpro's own Details
+panel. A few phrases also have a middle pitch, drawn as a line just under
+the high one (Bunpro draws it through the kana).
+
+![A phrase with a middle pitch on は](screenshots/middle.png)
 
 ![Close-up of the card](screenshots/card-closeup.png)
 
