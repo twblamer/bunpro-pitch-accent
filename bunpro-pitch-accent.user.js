@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bunpro Pitch Accent on Reveal
 // @namespace    https://github.com/twblamer/bunpro-pitch-accent
-// @version      1.0.0
+// @version      1.0.1
 // @description  Shows a vocab word's pitch accent on the Bunpro review screen as soon as the answer is revealed, without opening More Info.
 // @author       twblamer
 // @license      MIT
@@ -128,7 +128,9 @@
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  padding: 8px 8px 8px 16px;
+  box-sizing: border-box;
+  height: 58px; /* the same with or without a word, so revealing moves nothing */
+  padding: 0 8px 0 16px;
   background: var(--bpa-bg);
   border: 1px solid var(--bpa-rim);
   border-radius: 10px;
@@ -209,7 +211,8 @@
 .bpa--overlay .bpa-label { display: none; }
 .bpa--overlay .bpa-body {
   gap: 6px;
-  padding: 6px 6px 6px 12px;
+  height: 46px;
+  padding: 0 6px 0 12px;
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
 }
 .bpa--overlay .bpa-word { font-size: 20px; }
