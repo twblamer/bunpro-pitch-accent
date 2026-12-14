@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bunpro Pitch Accent on Reveal
 // @namespace    https://github.com/twblamer/bunpro-pitch-accent
-// @version      1.0.1
+// @version      1.0.2
 // @description  Shows a vocab word's pitch accent on the Bunpro review screen as soon as the answer is revealed, without opening More Info.
 // @author       twblamer
 // @license      MIT
@@ -114,8 +114,11 @@
   --bpa-muted: rgb(var(--c-tertiary-fg, 145 145 145));
   --bpa-bg: rgb(var(--c-secondary-bg, 32 32 32));
   --bpa-rim: rgb(var(--c-rim, 72 72 72));
-  position: relative;
-  justify-self: center;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 5;
+  transform: translateX(-50%);
   font-size: 16px;
   line-height: 1;
   color: var(--bpa-fg);
@@ -129,7 +132,7 @@
   align-items: center;
   gap: 14px;
   box-sizing: border-box;
-  height: 58px; /* the same with or without a word, so revealing moves nothing */
+  height: 58px;
   padding: 0 8px 0 16px;
   background: var(--bpa-bg);
   border: 1px solid var(--bpa-rim);
@@ -202,12 +205,7 @@
 .bpa-menu[hidden] { display: none; }
 .bpa-menu input { margin: 0; accent-color: var(--bpa-accent); cursor: pointer; }
 
-.bpa--overlay {
-  position: absolute;
-  z-index: 5;
-  transform: translate(-50%, calc(-100% - 10px));
-}
-.bpa--overlay:not([data-visible="true"]) { display: none; }
+.bpa--overlay { transform: translate(-50%, calc(-100% - 10px)); }
 .bpa--overlay .bpa-label { display: none; }
 .bpa--overlay .bpa-body {
   gap: 6px;
@@ -300,7 +298,7 @@
     const checkbox = el('input');
     checkbox.type = 'checkbox';
     checkbox.checked = settings.overlay;
-    menu.append(checkbox, 'Float above the answer instead of a card');
+    menu.append(checkbox, 'Show above the answer instead');
 
     gear.addEventListener('click', () => {
       menu.hidden = !menu.hidden;
@@ -367,14 +365,11 @@
 
     if (!box) buildBox();
 
-    // In the page flow the card keeps its place while hidden, so the
-    // sentence does not jump when the answer is revealed.
-    if (box.parentElement !== section) {
-      const hint = section.querySelector(':scope > .bp-quiz-leading-hint');
-      section.insertBefore(box, hint || null);
-    }
+    // The card floats over the page (under the sentence, or above the
+    // answer) and takes no room, so showing it moves nothing.
+    if (box.parentElement !== section) section.append(box);
     setClass(box, 'bpa--overlay', settings.overlay);
-    setClass(section, 'bpa-host', settings.overlay);
+    setClass(section, 'bpa-host', true);
 
     const nextKey = entry ? key + ':' + entry.pattern : null;
     if (nextKey !== shownKey) {

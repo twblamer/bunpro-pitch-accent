@@ -33,13 +33,13 @@ uses in its own Details panel.
 - Vocab only. Grammar points have no pitch accent on Bunpro, and the card
   stays hidden for them.
 - Follows your Bunpro theme's colours.
-- The space for the card is reserved, so the sentence does not jump when
-  the answer is revealed.
+- The card floats under the sentence and takes no room on the page, so
+  nothing moves when the answer is revealed.
 
 ## Options
 
-Click the gear on the card and tick "Float above the answer instead of a
-card" to show a small bubble over the answered word instead.
+Click the gear on the card and tick "Show above the answer instead" to
+get a small bubble over the answered word.
 
 ![The floating bubble](screenshots/floating-closeup.png)
 
