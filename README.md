@@ -1,0 +1,69 @@
+# Bunpro Pitch Accent on Reveal
+
+A userscript for [Bunpro](https://bunpro.jp) that shows a vocab word's
+pitch accent on the review screen as soon as the answer is revealed.
+No more pressing `F` or "Show Info" and scrolling down to find it.
+
+![The pitch accent card under a revealed answer](screenshots/card.jpg)
+
+A line above a kana is high pitch, a line below is low, and the step
+between them is where the pitch changes. It is the same notation Bunpro
+uses in its own Details panel.
+
+![Close-up of the card](screenshots/card-closeup.png)
+
+## Install
+
+1. Install a userscript manager:
+   [Tampermonkey](https://www.tampermonkey.net/) or
+   [Violentmonkey](https://violentmonkey.github.io/).
+   In Chrome, Brave and Edge, Tampermonkey also needs "Allow user
+   scripts" switched on in the extension's details page.
+2. Open
+   [bunpro-pitch-accent.user.js](https://raw.githubusercontent.com/twblamer/bunpro-pitch-accent/main/bunpro-pitch-accent.user.js)
+   and confirm the install.
+3. Reload Bunpro.
+
+## What it does
+
+- Works in reviews, cram and any other Bunpro quiz that uses the same
+  screen.
+- Appears only once the answer is on screen. After a wrong answer it
+  waits until you press "See Answer", so it never gives the reading away.
+- Vocab only. Grammar points have no pitch accent on Bunpro, and the card
+  stays hidden for them.
+- Follows your Bunpro theme's colours.
+- The space for the card is reserved, so the sentence does not jump when
+  the answer is revealed.
+
+## Options
+
+Click the gear on the card and tick "Float above the answer instead of a
+card" to show a small bubble over the answered word instead.
+
+![The floating bubble](screenshots/floating-closeup.png)
+
+The choice is remembered in your browser.
+
+## How it works
+
+Bunpro already sends each word's pitch pattern (for example `LHHL`) with
+the quiz queue. The script reads it from those responses, so it normally
+makes no requests of its own. If it missed the queue (installed in the
+middle of a session), it asks Bunpro for that one word, the same request
+"Show Info" makes. Nothing is sent anywhere else.
+
+It finds the current word and whether the answer is revealed from the
+`#quiz-metadata-element` that Bunpro's quiz page provides.
+
+## Limits
+
+- The pattern is Bunpro's data, shown as is. It cannot tell a flat word
+  (heiban) from one that drops after its last kana (odaka): both are
+  `LHH` in Bunpro's data.
+- If Bunpro changes its quiz page, the script may stop showing the card
+  until it is updated. It fails quietly and does not touch your reviews.
+
+## License
+
+MIT
