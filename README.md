@@ -65,6 +65,9 @@ It finds the current word and whether the answer is revealed from the
 
 ## Limits
 
+- Where Bunpro lists two spellings for one pattern ("ちょっと, チョッと"
+  with `HHLL`), the card shows the spelling the pattern fits. Data it
+  cannot draw at all is shown as plain text, kana and letters.
 - The pattern is Bunpro's data, shown as is. It cannot tell a flat word
   (heiban) from one that drops after its last kana (odaka): both are
   `LHH` in Bunpro's data.

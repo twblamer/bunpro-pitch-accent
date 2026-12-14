@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bunpro Pitch Accent on Reveal
 // @namespace    https://github.com/twblamer/bunpro-pitch-accent
-// @version      1.0.4
+// @version      1.0.5
 // @description  Shows a vocab word's pitch accent on the Bunpro review screen as soon as the answer is revealed, without opening More Info.
 // @author       twblamer
 // @license      MIT
@@ -147,6 +147,9 @@
   color: var(--bpa-muted);
 }
 .bpa-word { --bpa-mid: 7px; display: inline-flex; font-size: 24px; white-space: nowrap; }
+.bpa-slot { display: inline-flex; align-items: center; gap: 10px; }
+.bpa-sep { color: var(--bpa-muted); }
+.bpa-raw { font-size: 12px; letter-spacing: 0.08em; color: var(--bpa-muted); }
 .bpa-k { position: relative; padding: 12px 1px 8px; }
 .bpa-k::before {
   content: "";
@@ -257,12 +260,7 @@
   function pitchWord(kana, pattern) {
     const word = el('span', 'bpa-word');
     word.lang = 'ja';
-    const chars = Array.from(kana);
-    if (chars.length !== pattern.length || /[^LMH]/.test(pattern)) {
-      word.textContent = kana + ' ' + pattern;
-      return word;
-    }
-    chars.forEach((char, index) => {
+    Array.from(kana).forEach((char, index) => {
       const span = el('span', 'bpa-k ' + LEVELS[pattern[index]], char);
       if (index > 0 && pattern[index] !== pattern[index - 1]) {
         span.classList.add('bpa-step');
@@ -273,6 +271,39 @@
     });
     word.setAttribute('aria-label', kana + ', pitch ' + pattern.split('').join(' '));
     return word;
+  }
+
+  // Bunpro's kana field can list several spellings ("ちょっと, チョッと"
+  // with the one pattern "HHLL"). Each pattern is paired with the spelling
+  // in the same place if it fits, else with the first one of its length.
+  function readings(entry) {
+    const spellings = entry.kana.split(/[\s,、，\/;]+/).filter(Boolean);
+    const patterns = entry.pattern.split(/[^LMH]+/).filter(Boolean);
+    const list = [];
+    patterns.forEach((pattern, index) => {
+      const fits = (kana) => Boolean(kana) && Array.from(kana).length === pattern.length;
+      const kana = fits(spellings[index]) ? spellings[index] : spellings.find(fits);
+      if (kana && !list.some((item) => item.kana === kana && item.pattern === pattern)) {
+        list.push({ kana, pattern });
+      }
+    });
+    return list;
+  }
+
+  function pitchWords(entry) {
+    const fragment = document.createDocumentFragment();
+    const list = readings(entry);
+    list.forEach((item, index) => {
+      if (index > 0) fragment.append(el('span', 'bpa-sep', '・'));
+      fragment.append(pitchWord(item.kana, item.pattern));
+    });
+    if (!list.length) {
+      // Data the script cannot draw: show it plainly instead of nothing.
+      const word = el('span', 'bpa-word', entry.kana);
+      word.lang = 'ja';
+      fragment.append(word, el('span', 'bpa-raw', entry.pattern));
+    }
+    return fragment;
   }
 
   let box = null;
@@ -403,7 +434,7 @@
     const nextKey = entry ? key + ':' + entry.pattern : null;
     if (nextKey !== shownKey) {
       shownKey = nextKey;
-      if (entry) wordSlot.replaceChildren(pitchWord(entry.kana, entry.pattern));
+      if (entry) wordSlot.replaceChildren(pitchWords(entry));
       box.setAttribute('data-visible', String(Boolean(entry)));
       if (!entry && !menu.hidden) {
         menu.hidden = true;
