@@ -28,8 +28,10 @@ uses in its own Details panel.
 
 - Works in reviews, cram and any other Bunpro quiz that uses the same
   screen.
-- Appears only once the answer is on screen. After a wrong answer it
-  waits until you press "See Answer", so it never gives the reading away.
+- Appears only once the answer is on screen, so it never gives the
+  reading away. After a wrong answer that means when you press "See
+  Answer", or straight away if Bunpro completes a partly right answer
+  for you.
 - Vocab only. Grammar points have no pitch accent on Bunpro, and the card
   stays hidden for them.
 - Follows your Bunpro theme's colours.

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bunpro Pitch Accent on Reveal
 // @namespace    https://github.com/twblamer/bunpro-pitch-accent
-// @version      1.0.2
+// @version      1.0.3
 // @description  Shows a vocab word's pitch accent on the Bunpro review screen as soon as the answer is revealed, without opening More Info.
 // @author       twblamer
 // @license      MIT
@@ -337,6 +337,25 @@
     if (node.classList.contains(name) !== on) node.classList.toggle(name, on);
   }
 
+  // After a wrong answer Bunpro is "revealing" while the blank still holds
+  // what was typed, marked in red. The answer is on screen once the red is
+  // gone, or when the blank spells the answer anyway: a wrong answer that
+  // starts right is completed in red ("ごう" typed, "ごうかく" shown).
+  function answerShown(meta, question) {
+    if (!question.querySelector('.text-incorrect')) return true;
+    const blank = question.querySelector('button');
+    if (!blank) return false;
+    let answers = [];
+    try {
+      answers = JSON.parse(meta.getAttribute('data-meta-answers-array') || '[]');
+    } catch (error) { /* no answers to compare with */ }
+    if (!Array.isArray(answers)) return false;
+    const copy = blank.cloneNode(true);
+    copy.querySelectorAll('rt, rp').forEach((node) => node.remove());
+    const shown = copy.textContent.replace(/\s+/g, '');
+    return shown !== '' && answers.some((answer) => String(answer).replace(/\s+/g, '') === shown);
+  }
+
   function update() {
     const meta = document.getElementById('quiz-metadata-element');
     const question = document.querySelector('#js-quiz .bp-quiz-question');
@@ -351,10 +370,8 @@
       info = JSON.parse(meta.getAttribute('data-meta-info') || 'null');
     } catch (error) { /* no item */ }
 
-    // After a wrong answer Bunpro is "revealing" while the blank still holds
-    // what was typed; the answer is only on screen once that is gone.
     const revealed = meta.getAttribute('data-meta-is-revealing') === 'true'
-      && !question.querySelector('.text-incorrect');
+      && answerShown(meta, question);
 
     let entry = null;
     let key = null;
