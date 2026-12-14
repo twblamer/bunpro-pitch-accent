@@ -41,7 +41,9 @@ uses in its own Details panel.
 Click the gear on the card and tick "Show above the answer instead" to
 get a small bubble over the answered word.
 
-![The floating bubble](screenshots/floating-closeup.png)
+![The option under the gear](screenshots/options.png)
+
+![The bubble above the answer](screenshots/floating-closeup.png)
 
 The choice is remembered in your browser.
 
