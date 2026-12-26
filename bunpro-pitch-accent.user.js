@@ -1,18 +1,22 @@
 // ==UserScript==
 // @name         Bunpro Pitch Accent on Reveal
 // @namespace    https://github.com/twblamer/bunpro-pitch-accent
-// @version      1.0.5
+// @version      1.1.1
 // @description  Shows a vocab word's pitch accent on the Bunpro review screen as soon as the answer is revealed, without opening More Info.
 // @author       twblamer
 // @license      MIT
 // @match        https://bunpro.jp/*
 // @run-at       document-start
 // @grant        none
-// @homepageURL  https://github.com/twblamer/bunpro-pitch-accent
-// @supportURL   https://github.com/twblamer/bunpro-pitch-accent/issues
-// @downloadURL  https://raw.githubusercontent.com/twblamer/bunpro-pitch-accent/main/bunpro-pitch-accent.user.js
-// @updateURL    https://raw.githubusercontent.com/twblamer/bunpro-pitch-accent/main/bunpro-pitch-accent.user.js
+// @noframes
+// @homepageURL  https://github.com/twblamer/bunpro-userscripts
+// @supportURL   https://github.com/twblamer/bunpro-userscripts/issues
+// @downloadURL  https://raw.githubusercontent.com/twblamer/bunpro-userscripts/main/bunpro-pitch-accent.user.js
+// @updateURL    https://raw.githubusercontent.com/twblamer/bunpro-userscripts/main/bunpro-pitch-accent.user.js
 // ==/UserScript==
+
+// Nothing to set up: this script has no values to edit. Its one option is
+// under the gear on the card.
 
 (function () {
   'use strict';
@@ -29,6 +33,7 @@
   // word has no pitch accent on Bunpro.
   const cache = new Map();
   const pending = new Set();
+  const retryAt = new Map(); // key -> when a failed lookup may be tried again
 
   // Bunpro sends every word's pitch accent along with the quiz queue, so
   // the script reads it from the responses the page already receives.
@@ -43,7 +48,8 @@
         const raw = node.pitch_accent_stress;
         const pattern = typeof raw === 'string' ? raw.trim().toUpperCase() : '';
         const key = (node.type_snake || 'vocab') + ':' + node.id;
-        cache.set(key, pattern && node.kana ? { kana: String(node.kana), pattern } : null);
+        if (pattern && node.kana) cache.set(key, { kana: String(node.kana), pattern });
+        else if (!cache.has(key)) cache.set(key, null);
         found = true;
         continue;
       }
@@ -76,15 +82,19 @@
   function lookup(type, id) {
     const key = type + ':' + id;
     if (cache.has(key)) return cache.get(key);
-    if (type !== 'vocab' || pending.has(key) || typeof nativeFetch !== 'function') return undefined;
+    if (type !== 'vocab' || pending.has(key) || Date.now() < (retryAt.get(key) || 0) || typeof nativeFetch !== 'function') return undefined;
     pending.add(key);
     nativeFetch.call(window, API + '/reviewables/vocab/' + encodeURIComponent(id), { credentials: 'include' })
-      .then((response) => (response.ok ? response.json() : null))
+      .then((response) => {
+        if (!response.ok) throw new Error(String(response.status));
+        return response.json();
+      })
       .then((json) => {
-        if (json) harvest(json);
+        harvest(json);
         if (!cache.has(key)) cache.set(key, null);
       })
-      .catch(() => cache.set(key, null))
+      // A failure is not "no pitch accent": ask again, but not at once.
+      .catch(() => retryAt.set(key, Date.now() + 30000))
       .then(() => {
         pending.delete(key);
         schedule();

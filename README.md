@@ -1,5 +1,10 @@
 # Bunpro Pitch Accent on Reveal
 
+> **This repository is archived. The script now lives in
+> [bunpro-userscripts](https://github.com/twblamer/bunpro-userscripts).**
+> Installed copies move there with their next update. For a new install, use
+> [this link](https://raw.githubusercontent.com/twblamer/bunpro-userscripts/main/bunpro-pitch-accent.user.js).
+
 A userscript for [Bunpro](https://bunpro.jp) that shows a vocab word's
 pitch accent on the review screen as soon as the answer is revealed.
 No more pressing `F` or "Show Info" and scrolling down to find it.
@@ -23,7 +28,7 @@ the high one (Bunpro draws it through the kana).
    In Chrome, Brave and Edge, Tampermonkey also needs "Allow user
    scripts" switched on in the extension's details page.
 2. Open
-   [bunpro-pitch-accent.user.js](https://raw.githubusercontent.com/twblamer/bunpro-pitch-accent/main/bunpro-pitch-accent.user.js)
+   [bunpro-pitch-accent.user.js](https://raw.githubusercontent.com/twblamer/bunpro-userscripts/main/bunpro-pitch-accent.user.js)
    and confirm the install.
 3. Reload Bunpro.
 
